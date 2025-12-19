@@ -8,6 +8,7 @@ import no.vestlandetmc.bfc.BfcPlugin;
 import no.vestlandetmc.bfc.config.ClaimConfigData;
 import no.vestlandetmc.bfc.config.Messages;
 import no.vestlandetmc.bfc.handler.MessageHandler;
+import no.vestlandetmc.bfc.handler.Permissions;
 import no.vestlandetmc.bfc.hooks.RegionHook;
 
 public final class BfcAllCommand {
@@ -17,7 +18,13 @@ public final class BfcAllCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("banfromclaimall")
-                .requires(source -> source.hasPermission(0))
+                // only ensure this is a player, not console
+                .requires(source -> {
+                    if (!(source.getEntity() instanceof ServerPlayer player)) {
+                        return true; // console allowed
+                    }
+                    return Permissions.canUse(player) && Permissions.canBanAll(player);
+                })
                 .executes(ctx -> execute(ctx.getSource()))
         );
     }
@@ -42,7 +49,7 @@ public final class BfcAllCommand {
         }
 
         final boolean allowBan =
-                source.hasPermission(2)
+                Permissions.isAdmin(player)
                 || region.isOwner(player, regionId)
                 || region.isManager(player.getUUID(), regionId);
 
@@ -53,10 +60,8 @@ public final class BfcAllCommand {
 
         final ClaimConfigData claimData = BfcPlugin.getClaimConfig().get();
 
-        // ✅ correct method
         claimData.toggleBanAll(regionId);
 
-        // ✅ persist change
         BfcPlugin.getClaimConfig().save();
 
         if (claimData.isAllBanned(regionId)) {

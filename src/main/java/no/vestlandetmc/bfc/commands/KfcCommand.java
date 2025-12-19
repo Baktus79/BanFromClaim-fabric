@@ -10,6 +10,7 @@ import no.vestlandetmc.bfc.BfcPlugin;
 import no.vestlandetmc.bfc.config.BfcConfigData;
 import no.vestlandetmc.bfc.config.Messages;
 import no.vestlandetmc.bfc.handler.MessageHandler;
+import no.vestlandetmc.bfc.handler.Permissions;
 import no.vestlandetmc.bfc.hooks.RegionHook;
 import no.vestlandetmc.bfc.utils.LocationFinder;
 import no.vestlandetmc.bfc.utils.TeleportUtil;
@@ -23,7 +24,12 @@ public final class KfcCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("kickfromclaim")
-                .requires(source -> source.hasPermission(0))
+                .requires(source -> {
+                    if (!(source.getEntity() instanceof ServerPlayer player)) {
+                        return true; // console allowed
+                    }
+                    return Permissions.canUse(player) && Permissions.canKick(player);
+                })
                 .then(
                     Commands.argument("player", StringArgumentType.word())
                         .executes(ctx -> execute(
@@ -89,7 +95,7 @@ public final class KfcCommand {
         }
 
         final boolean allow =
-                source.hasPermission(2)
+                Permissions.isAdmin(player)
                 || region.isOwner(player, regionId)
                 || region.isManager(player.getUUID(), regionId);
 

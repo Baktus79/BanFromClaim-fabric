@@ -33,16 +33,13 @@ public class MessagesConfig {
                 .get(MessagesConfigData.class);
 
         reload();
-        save(); // ensure defaults are written
+        save();
     }
 
     public MessagesConfigData get() {
         return data;
     }
 
-    /* -------------------------------------------------------
-     * Load
-     * ----------------------------------------------------- */
     public void reload() throws Exception {
         this.root = loader.load();
 
@@ -57,7 +54,7 @@ public class MessagesConfig {
             mapper.save(this.data, this.root);
             loader.save(this.root);
         } catch (Throwable t) {
-            BfcPlugin.LOGGER.error("Failed to save BanFromClaim messages.yml", t);
+            BfcPlugin.LOGGER.error("[BanFromClaim] Failed to save BanFromClaim messages.yml", t);
         }
     }
 

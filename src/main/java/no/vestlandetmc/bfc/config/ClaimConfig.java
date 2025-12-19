@@ -38,10 +38,6 @@ public class ClaimConfig {
         this.mapper = BfcPlugin.OBJECTMAPPER_FACTORY
                 .get(ClaimConfigData.class);
 
-        /* -------------------------------------------------
-         * IMPORTANT:
-         * Load defaults FIRST so object is non-empty
-         * ------------------------------------------------- */
         this.data = this.mapper.load(
                 CommentedConfigurationNode.root(OPTIONS).node()
         );
@@ -50,17 +46,9 @@ public class ClaimConfig {
         save();
     }
 
-    /* -------------------------------------------------
-     * Accessors
-     * ------------------------------------------------- */
-
     public ClaimConfigData get() {
         return this.data;
     }
-
-    /* -------------------------------------------------
-     * Reload
-     * ------------------------------------------------- */
 
     public void reload() throws Exception {
         this.root = loader.load();
@@ -70,17 +58,13 @@ public class ClaimConfig {
         }
     }
 
-    /* -------------------------------------------------
-     * Save (NO removeChild, NO clearing maps)
-     * ------------------------------------------------- */
-
     public void save() {
         try {
             mapper.save(this.data, this.root);
             loader.save(this.root);
         } catch (Throwable t) {
             BfcPlugin.LOGGER.error(
-                    "Failed to save BanFromClaim data.yml",
+                    "[BanFromClaim] Failed to save BanFromClaim data.yml",
                     t
             );
         }

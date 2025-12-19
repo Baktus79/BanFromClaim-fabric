@@ -6,9 +6,9 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 import no.vestlandetmc.bfc.BfcPlugin;
-import no.vestlandetmc.bfc.config.BfcConfig;
 import no.vestlandetmc.bfc.config.BfcConfigData;
 import no.vestlandetmc.bfc.handler.MessageHandler;
+import no.vestlandetmc.bfc.handler.Permissions;
 
 public final class SafeSpotCommand {
 
@@ -17,7 +17,12 @@ public final class SafeSpotCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("bfcsafespot")
-                .requires(source -> source.hasPermission(2)) // admin / op
+                .requires(source -> {
+                    if (!(source.getEntity() instanceof ServerPlayer player)) {
+                        return true; // console allowed (or false if you want to block)
+                    }
+                    return Permissions.canUse(player) && Permissions.canSetSafespot(player);
+                })
                 .executes(ctx -> execute(ctx.getSource()))
         );
     }
@@ -29,12 +34,12 @@ public final class SafeSpotCommand {
             return 0;
         }
 
-        // Store safespot using Fabric coordinates
+        // Store safespot
         final var config = BfcPlugin.getGlobalConfig().get();
         final var level = player.serverLevel();
 
         final BfcConfigData.SafeLocation safe = new BfcConfigData.SafeLocation();
-        safe.world = level.dimension().location().toString(); // IMPORTANT
+        safe.world = level.dimension().location().toString();
         safe.x = player.getX();
         safe.y = player.getY();
         safe.z = player.getZ();
@@ -42,7 +47,6 @@ public final class SafeSpotCommand {
 
         config.safeLocation = safe;
 
-        // persist
         BfcPlugin.getGlobalConfig().save();
 
 

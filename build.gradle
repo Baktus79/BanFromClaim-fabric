@@ -26,6 +26,9 @@ repositories {
         name = 'sponge'
         url = 'https://repo.spongepowered.org/maven/'
     }
+    maven {
+        url = "https://repo.lucko.me/"
+    }
 }
 
 dependencies {
@@ -37,6 +40,8 @@ dependencies {
 
     // GriefDefender API (provided by server)
     compileOnly "com.griefdefender:api:2.1.1-SNAPSHOT"
+
+    compileOnly "net.luckperms:api:5.4"
 
     // Configurate — SHADED & RELOCATED
     implementation "org.spongepowered:configurate-core:4.1.2"

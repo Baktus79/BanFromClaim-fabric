@@ -26,7 +26,7 @@ public final class CombatScheduler {
         final BfcConfigData config = BfcPlugin.getGlobalConfig().get();
 
         scheduler.runTaskTimer(
-            BfcPlugin.MOD_ID,          // plugin reference (any object)
+            BfcPlugin.getModContainer(),
             () -> tick(server, config),
             0L,
             PERIOD_TICKS

@@ -11,10 +11,10 @@ public class HookManager {
 
         if (FabricLoader.getInstance().isModLoaded("griefdefender")) {
             this.activeRegionHook = new GriefDefenderHook();
-            BfcPlugin.LOGGER.info("GriefDefender detected and hooked.");
+            BfcPlugin.LOGGER.info("[BanFromClaim] GriefDefender detected and hooked.");
         } else {
             this.activeRegionHook = null;
-            BfcPlugin.LOGGER.warn("GriefDefender not found. BanFromClaim features will be disabled.");
+            BfcPlugin.LOGGER.warn("[BanFromClaim] GriefDefender not found. BanFromClaim features will be disabled.");
         }
     }
 

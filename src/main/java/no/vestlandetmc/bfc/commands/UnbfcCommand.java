@@ -10,6 +10,7 @@ import no.vestlandetmc.bfc.BfcPlugin;
 import no.vestlandetmc.bfc.config.ClaimConfigData;
 import no.vestlandetmc.bfc.config.Messages;
 import no.vestlandetmc.bfc.handler.MessageHandler;
+import no.vestlandetmc.bfc.handler.Permissions;
 import no.vestlandetmc.bfc.hooks.RegionHook;
 
 import java.util.List;
@@ -22,7 +23,12 @@ public final class UnbfcCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("unbanfromclaim")
-                .requires(source -> source.hasPermission(0))
+                .requires(source -> {
+                    if (!(source.getEntity() instanceof ServerPlayer player)) {
+                        return true; // console allowed (or false if you want to block)
+                    }
+                    return Permissions.canUse(player) && Permissions.canUnban(player);
+                })
                 .then(
                     Commands.argument("player", StringArgumentType.word())
                         .executes(ctx -> execute(
@@ -49,7 +55,7 @@ public final class UnbfcCommand {
         }
 
         final boolean allow =
-                source.hasPermission(2)
+                Permissions.isAdmin(player)
                 || region.isOwner(player, regionId)
                 || region.isManager(player.getUUID(), regionId);
 

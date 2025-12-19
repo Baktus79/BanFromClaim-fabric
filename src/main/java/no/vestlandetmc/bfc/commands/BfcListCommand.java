@@ -10,6 +10,7 @@ import no.vestlandetmc.bfc.BfcPlugin;
 import no.vestlandetmc.bfc.config.ClaimConfigData;
 import no.vestlandetmc.bfc.config.Messages;
 import no.vestlandetmc.bfc.handler.MessageHandler;
+import no.vestlandetmc.bfc.handler.Permissions;
 import no.vestlandetmc.bfc.hooks.RegionHook;
 
 import java.util.List;
@@ -24,7 +25,12 @@ public final class BfcListCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("banfromclaimlist")
-                .requires(source -> source.hasPermission(0))
+                .requires(source -> {
+                    if (!(source.getEntity() instanceof ServerPlayer player)) {
+                        return true; // console allowed
+                    }
+                    return Permissions.canUse(player) && Permissions.canList(player);
+                })
                 .executes(ctx -> execute(ctx.getSource(), 1))
                 .then(
                     Commands.argument("page", IntegerArgumentType.integer(1))
@@ -52,7 +58,7 @@ public final class BfcListCommand {
         }
 
         final boolean allow =
-                source.hasPermission(2)
+                Permissions.isAdmin(player)
                 || region.isOwner(player, regionId)
                 || region.isManager(player.getUUID(), regionId);
 
@@ -113,10 +119,6 @@ public final class BfcListCommand {
 
         return 1;
     }
-
-    /* ------------------------------------------------------------
-     * Helpers
-     * ------------------------------------------------------------ */
 
     private static String resolveName(ServerPlayer viewer, String uuidStr) {
         try {

@@ -35,7 +35,7 @@ public class BfcConfig {
                 .get(BfcConfigData.class);
 
         reload();
-        save(); // ensure defaults exist on disk
+        save();
     }
 
     public BfcConfigData get() {
@@ -62,7 +62,7 @@ public class BfcConfig {
             mapper.save(this.data, this.root);
             loader.save(this.root);
         } catch (Throwable t) {
-            BfcPlugin.LOGGER.error("Failed to save BanFromClaim global.yml", t);
+            BfcPlugin.LOGGER.error("[BanFromClaim] Failed to save BanFromClaim global.yml", t);
         }
     }
 }

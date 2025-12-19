@@ -15,11 +15,12 @@ import no.vestlandetmc.bfc.commands.KfcCommand;
 import no.vestlandetmc.bfc.commands.SafeSpotCommand;
 import no.vestlandetmc.bfc.commands.UnbfcCommand;
 import no.vestlandetmc.bfc.config.BfcConfig;
-import no.vestlandetmc.bfc.config.BfcConfigData;
 import no.vestlandetmc.bfc.config.ClaimConfig;
-import no.vestlandetmc.bfc.config.ClaimConfigData;
 import no.vestlandetmc.bfc.config.Messages;
 import no.vestlandetmc.bfc.config.MessagesConfig;
+import no.vestlandetmc.bfc.handler.LuckPermsHandler;
+import no.vestlandetmc.bfc.handler.PermissionHandler;
+import no.vestlandetmc.bfc.handler.VanillaPermsHandler;
 import no.vestlandetmc.bfc.hooks.HookManager;
 import no.vestlandetmc.bfc.listener.CombatMode;
 import no.vestlandetmc.bfc.listener.RegionListener;
@@ -37,11 +38,9 @@ public final class BfcPlugin implements ModInitializer {
     public static final String MOD_ID = "banfromclaim";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-    // Fabric-correct config directory
     private static final Path CONFIG_PATH =
             FabricLoader.getInstance().getConfigDir().resolve("banfromclaim");
 
-    // Shared ObjectMapper factory (GD-style)
     public static final ObjectMapper.Factory OBJECTMAPPER_FACTORY =
             ObjectMapper.factoryBuilder()
                     .defaultNamingScheme(NamingSchemes.PASSTHROUGH)
@@ -50,16 +49,17 @@ public final class BfcPlugin implements ModInitializer {
 
     private static HookManager hookManager;
 
-    // ---- Config wrappers ----
     private static BfcConfig globalConfig;
     private static MessagesConfig messagesConfig;
     private static ClaimConfig claimConfig;
 
     private static MinecraftServer minecraftServer;
+    private static PermissionHandler permissionHandler;
 
     @Override
     public void onInitialize() {
         logStartupBanner();
+
         // Register commands (native Brigadier)
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess, environment) -> {
@@ -77,6 +77,15 @@ public final class BfcPlugin implements ModInitializer {
         });
         // Defer config + hooks until server is ready
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+
+            // Initialize permission handler
+            if (FabricLoader.getInstance().isModLoaded("luckperms")) {
+                LOGGER.info("[BanFromClaim] LuckPerms detected, enabling LP handler");
+                permissionHandler = new LuckPermsHandler();
+            } else {
+                LOGGER.info("[BanFromClaim] LuckPerms not detected, using vanilla permissions");
+                permissionHandler = new VanillaPermsHandler();
+            }
 
             hookManager = new HookManager();
             new RegionListener();
@@ -149,10 +158,6 @@ public final class BfcPlugin implements ModInitializer {
         LOGGER.info("");
     }
 
-    /* -------------------------------------------------------
-     * Static accessors (Spigot parity, Fabric-safe)
-     * ----------------------------------------------------- */
-
     public static HookManager getHookManager() {
         return hookManager;
     }
@@ -163,6 +168,10 @@ public final class BfcPlugin implements ModInitializer {
 
     public static BfcConfig getGlobalConfig() {
         return globalConfig;
+    }
+
+    public static PermissionHandler getPermissionHandler() {
+        return permissionHandler;
     }
 
     public static MinecraftServer getServer() {

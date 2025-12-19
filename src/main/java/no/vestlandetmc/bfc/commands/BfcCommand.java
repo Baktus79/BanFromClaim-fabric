@@ -11,6 +11,7 @@ import no.vestlandetmc.bfc.config.BfcConfigData;
 import no.vestlandetmc.bfc.config.ClaimConfigData;
 import no.vestlandetmc.bfc.config.Messages;
 import no.vestlandetmc.bfc.handler.MessageHandler;
+import no.vestlandetmc.bfc.handler.Permissions;
 import no.vestlandetmc.bfc.hooks.RegionHook;
 import no.vestlandetmc.bfc.utils.LocationFinder;
 import no.vestlandetmc.bfc.utils.TeleportUtil;
@@ -26,7 +27,13 @@ public final class BfcCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("banfromclaim")
-                .requires(source -> source.hasPermission(0))
+                // only ensure it's a player
+                .requires(source -> {
+                    if (!(source.getEntity() instanceof ServerPlayer player)) {
+                        return true; // console allowed
+                    }
+                    return Permissions.canUse(player) && Permissions.canBan(player);
+                })
                 .then(
                     Commands.argument("player", StringArgumentType.word())
                         .executes(ctx -> execute(
@@ -81,7 +88,7 @@ public final class BfcCommand {
         }
 
         final boolean allowBan =
-                source.hasPermission(2)
+                Permissions.isAdmin(player)
                 || region.isOwner(player, regionId)
                 || region.isManager(player.getUUID(), regionId);
 

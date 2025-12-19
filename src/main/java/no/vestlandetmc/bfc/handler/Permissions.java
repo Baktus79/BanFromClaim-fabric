@@ -1,6 +1,7 @@
 package no.vestlandetmc.bfc.handler;
 
 import net.minecraft.server.level.ServerPlayer;
+import no.vestlandetmc.bfc.BfcPlugin;
 
 public final class Permissions {
 
@@ -80,13 +81,6 @@ public final class Permissions {
      * 2) Vanilla OP level fallback
      */
     private static boolean hasPermission(ServerPlayer player, String node, int opLevelFallback) {
-
-        // LuckPerms Fabric and similar mods inject this method
-        if (player.hasPermissions(4)) {
-            return true;
-        }
-
-        // Vanilla OP fallback
-        return player.hasPermissions(opLevelFallback);
+        return BfcPlugin.getPermissionHandler().hasPermission(player, node, opLevelFallback);
     }
 }
