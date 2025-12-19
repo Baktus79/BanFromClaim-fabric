@@ -1,0 +1,96 @@
+plugins {
+    id 'fabric-loom' version '1.7-SNAPSHOT'
+    id 'maven-publish'
+    id 'io.freefair.lombok' version '8.13.1'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+}
+
+group = 'no.vestlandetmc'
+version = '1.8.0'
+archivesBaseName = 'banfromclaim'
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+    mavenLocal()
+    maven { url = 'https://jitpack.io' }
+    maven {
+        name = 'griefdefender'
+        url = 'https://repo.glaremasters.me/repository/bloodshot'
+    }
+    maven {
+        name = 'sponge'
+        url = 'https://repo.spongepowered.org/maven/'
+    }
+}
+
+dependencies {
+    // Minecraft / Fabric
+    minecraft "com.mojang:minecraft:1.21.1"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:0.15.11"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:0.102.0+1.21.1"
+
+    // GriefDefender API (provided by server)
+    compileOnly "com.griefdefender:api:2.1.1-SNAPSHOT"
+
+    // Configurate — SHADED & RELOCATED
+    implementation "org.spongepowered:configurate-core:4.1.2"
+    implementation "org.spongepowered:configurate-yaml:4.2.0-20240519.153410-1@jar"
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+}
+
+jar {
+    enabled = false
+}
+
+shadowJar {
+    archiveClassifier.set("shadow")
+
+    dependencies {
+        // NEVER include Fabric / MC
+        exclude(dependency("net.fabricmc:.*"))
+        exclude(dependency("com.mojang:.*"))
+        exclude(dependency("org.lwjgl:.*"))
+
+        // Only include Configurate
+        include(dependency("org.spongepowered:configurate-core"))
+        include(dependency("org.spongepowered:configurate-yaml"))
+    }
+
+    relocate(
+        "org.spongepowered.configurate",
+        "no.vestlandetmc.bfc.lib.configurate"
+    )
+    relocate(
+        "org.yaml.snakeyaml",
+        "no.vestlandetmc.bfc.lib.snakeyaml"
+    )
+
+    exclude "META-INF/**"
+}
+
+/**
+ * IMPORTANT:
+ * Use Loom’s remapJar.
+ * Feed it the shadow output.
+ */
+remapJar {
+    dependsOn shadowJar
+    inputFile.set(shadowJar.archiveFile)
+    archiveFileName.set("BanFromClaim-${version}.jar")
+}

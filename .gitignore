@@ -1,0 +1,108 @@
+# -------------------------------------------------
+# IDEs
+# -------------------------------------------------
+
+# IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.idea_modules/
+atlassian-ide-plugin.xml
+
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+*.launch
+
+# VS Code
+.vscode/
+
+# -------------------------------------------------
+# Java / JVM
+# -------------------------------------------------
+*.class
+*.log
+*.hprof
+hs_err_pid*
+*.stackdump
+
+# -------------------------------------------------
+# Gradle
+# -------------------------------------------------
+.gradle/
+build/
+**/build/
+target/
+gradle-app.setting
+.gradletasknamecache
+
+# Do NOT ignore Gradle wrapper
+!gradle/wrapper/gradle-wrapper.jar
+
+# -------------------------------------------------
+# Fabric / Minecraft
+# -------------------------------------------------
+run/
+logs/
+
+# -------------------------------------------------
+# OS junk
+# -------------------------------------------------
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Linux
+.directory
+.Trash-*
+.nfs*
+.fuse_hidden*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# -------------------------------------------------
+# Archives (DO NOT ignore jars globally)
+# -------------------------------------------------
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+
+# -------------------------------------------------
+# Misc
+# -------------------------------------------------
+*~
